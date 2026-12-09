@@ -21,6 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentCurrency = 'USD';
     let currentTempUnit = 'C';
     let currentAtmosphere = 'hybrid'; // 'hybrid' | 'video' | 'webgl'
+    let currentTheme = document.documentElement.getAttribute('data-theme') === 'ivory' ? 'ivory' : 'obsidian';
 
     const CURRENCY_RATES = {
         USD: { symbol: '$', rate: 1.0, decimals: 2 },
@@ -146,6 +147,74 @@ document.addEventListener('DOMContentLoaded', () => {
             if (mode) setAtmosphereMode(mode);
         });
     });
+
+    // ==========================================
+    // 2B. THEME CONTROLLER (OBSIDIAN / KYOTO IVORY)
+    // ==========================================
+    const themeBtns = document.querySelectorAll('.theme-btn');
+    const navbarThemeToggle = document.getElementById('navbar-theme-toggle');
+    const navbarThemeIcon = document.getElementById('navbar-theme-icon');
+    const metaThemeColor = document.getElementById('meta-theme-color');
+
+    function setTheme(theme, silent = false) {
+        const nextTheme = theme === 'ivory' ? 'ivory' : 'obsidian';
+        currentTheme = nextTheme;
+        document.documentElement.setAttribute('data-theme', nextTheme);
+
+        try {
+            localStorage.setItem('tea-house-theme', nextTheme);
+        } catch (e) {}
+
+        if (metaThemeColor) {
+            metaThemeColor.setAttribute('content', nextTheme === 'ivory' ? '#f6f1e7' : '#0b0f14');
+        }
+
+        themeBtns.forEach(btn => {
+            if (btn.getAttribute('data-theme-val') === nextTheme) {
+                btn.classList.add('active');
+                btn.classList.remove('text-neutral-400');
+            } else {
+                btn.classList.remove('active');
+                btn.classList.add('text-neutral-400');
+            }
+        });
+
+        if (navbarThemeIcon) {
+            navbarThemeIcon.className = nextTheme === 'ivory'
+                ? 'fa-solid fa-moon text-orange-500'
+                : 'fa-solid fa-sun text-amber-400';
+        }
+
+        if (window.teaVisuals && typeof window.teaVisuals.setTheme === 'function') {
+            window.teaVisuals.setTheme(nextTheme);
+        }
+
+        if (typeof updateRadarDisplay === 'function') {
+            updateRadarDisplay(currentRadarId, true);
+        }
+
+        if (!silent) {
+            if (window.teaAudio) window.teaAudio.playChime(nextTheme === 'ivory' ? 880 : 587.33);
+            showToast(
+                'Theme Switched',
+                nextTheme === 'ivory' ? 'Kyoto Washi Ivory daylight palette enabled.' : 'Obsidian Ember night sanctuary restored.',
+                nextTheme === 'ivory' ? 'fa-sun' : 'fa-moon'
+            );
+        }
+    }
+
+    themeBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const val = btn.getAttribute('data-theme-val');
+            if (val && val !== currentTheme) setTheme(val, false);
+        });
+    });
+
+    if (navbarThemeToggle) {
+        navbarThemeToggle.addEventListener('click', () => {
+            setTheme(currentTheme === 'ivory' ? 'obsidian' : 'ivory', false);
+        });
+    }
 
     // ==========================================
     // 3. COMPLETE 8-DRINK PRODUCT DATABASE
@@ -643,7 +712,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return points;
     }
 
-    function updateRadarDisplay(teaId) {
+    function updateRadarDisplay(teaId, silent = false) {
         const prod = PRODUCTS[teaId];
         if (!prod || !radarPolygon) return;
 
@@ -687,7 +756,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 btn.className = `radar-select-btn px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs font-bold transition-all border shadow-lg`;
                 btn.style.backgroundColor = prod.radarColor;
                 btn.style.borderColor = prod.radarStroke;
-                btn.style.color = '#ffffff';
+                btn.style.color = currentTheme === 'ivory' ? '#1e1915' : '#ffffff';
             } else {
                 btn.className = 'radar-select-btn px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs font-bold transition-all bg-white/5 text-neutral-300 border border-white/10 hover:border-white/25';
                 btn.style.backgroundColor = '';
@@ -696,7 +765,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        if (window.teaAudio) window.teaAudio.playChime(659.25);
+        if (!silent && window.teaAudio) window.teaAudio.playChime(659.25);
     }
 
     radarSelectBtns.forEach(btn => {
@@ -1581,6 +1650,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Initial Setup
-    updateRadarDisplay('green-tea');
+    setTheme(currentTheme, true);
+    updateRadarDisplay('green-tea', true);
     updateAllPricesAndTemps();
 });

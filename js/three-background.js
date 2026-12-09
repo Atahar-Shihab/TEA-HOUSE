@@ -20,6 +20,7 @@ class TeaVisualExperience {
         this.mouse = { x: 0, y: 0, targetX: 0, targetY: 0 };
         this.scroll = { y: 0, targetY: 0, current: 0 };
         this.pointLight = null;
+        this.ambientLight = null;
         this.clock = new THREE.Clock();
         this.isEnabled = true;
 
@@ -50,8 +51,8 @@ class TeaVisualExperience {
         this.container.appendChild(this.renderer.domElement);
 
         // Lights
-        const ambientLight = new THREE.AmbientLight(0xffeedd, 1.2);
-        this.scene.add(ambientLight);
+        this.ambientLight = new THREE.AmbientLight(0xffeedd, 1.2);
+        this.scene.add(this.ambientLight);
 
         // Directional Sun / Studio Rim Light
         const dirLight = new THREE.DirectionalLight(0xffaa44, 2.5);
@@ -261,6 +262,29 @@ class TeaVisualExperience {
         this.scene.add(this.steamSystem.points);
     }
 
+    setTheme(themeName) {
+        if (!this.scene) return;
+        const isIvory = themeName === 'ivory';
+
+        if (this.scene.fog) {
+            this.scene.fog.color.setHex(isIvory ? 0xf6f1e7 : 0x0e1317);
+        }
+        if (this.ambientLight) {
+            this.ambientLight.intensity = isIvory ? 1.65 : 1.2;
+        }
+        if (this.particleSystem && this.particleSystem.material) {
+            this.particleSystem.material.blending = isIvory ? THREE.NormalBlending : THREE.AdditiveBlending;
+            this.particleSystem.material.color.setHex(isIvory ? 0xc26d18 : 0xffaa44);
+            this.particleSystem.material.opacity = isIvory ? 0.45 : 1.0;
+            this.particleSystem.material.needsUpdate = true;
+        }
+        if (this.steamSystem && this.steamSystem.points && this.steamSystem.points.material) {
+            this.steamSystem.points.material.blending = isIvory ? THREE.NormalBlending : THREE.AdditiveBlending;
+            this.steamSystem.points.material.opacity = isIvory ? 0.2 : 0.35;
+            this.steamSystem.points.material.needsUpdate = true;
+        }
+    }
+
     onMouseMove(e) {
         // Normalized device coordinates (-1 to 1)
         this.mouse.targetX = (e.clientX / window.innerWidth) * 2 - 1;
@@ -378,6 +402,10 @@ window.addEventListener('DOMContentLoaded', () => {
     // Only enable if hardware supports WebGL
     try {
         window.teaVisuals = new TeaVisualExperience();
+        const activeTheme = document.documentElement.getAttribute('data-theme');
+        if (activeTheme === 'ivory') {
+            window.teaVisuals.setTheme('ivory');
+        }
     } catch (e) {
         console.warn('WebGL experience initialized with graceful fallback:', e);
     }

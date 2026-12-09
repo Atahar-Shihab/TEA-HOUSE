@@ -5,7 +5,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="The Tea House — Single-origin artisanal teas with ambient cinematic video, interactive 3D WebGL visuals, procedural soundscapes, flavor radar, and brewing ceremonies.">
-    <meta name="theme-color" content="#0b0f14">
+    <meta name="theme-color" id="meta-theme-color" content="#0b0f14">
+    <script>
+        (function () {
+            try {
+                var savedTheme = localStorage.getItem('tea-house-theme');
+                if (savedTheme === 'ivory' || savedTheme === 'obsidian') {
+                    document.documentElement.setAttribute('data-theme', savedTheme);
+                }
+            } catch (e) {}
+        })();
+    </script>
     <title>The Tea House — Single-Origin Artisanal Sanctuary</title>
 
     <!-- Tailwind CSS CDN -->
@@ -105,6 +115,19 @@
                     <button class="atmosphere-btn px-1.5 py-0.5 rounded-full transition-all text-neutral-400" data-atmosphere="webgl" title="3D WebGL Botanicals">3D</button>
                 </div>
 
+                <!-- Theme Switcher (Obsidian / Kyoto Ivory) -->
+                <div class="flex items-center gap-1 bg-white/5 px-2 py-0.5 rounded-full border border-white/10 text-[10px]">
+                    <span class="text-neutral-400 font-semibold mr-0.5 hidden md:inline">THEME:</span>
+                    <button class="theme-btn active px-1.5 py-0.5 rounded-full transition-all flex items-center gap-1" data-theme-val="obsidian" title="Obsidian Ember Theme">
+                        <i class="fa-solid fa-moon text-[9px]"></i>
+                        <span>Obsidian</span>
+                    </button>
+                    <button class="theme-btn px-1.5 py-0.5 rounded-full transition-all text-neutral-400 flex items-center gap-1" data-theme-val="ivory" title="Kyoto Washi Ivory Theme">
+                        <i class="fa-solid fa-sun text-[9px]"></i>
+                        <span>Ivory</span>
+                    </button>
+                </div>
+
                 <!-- Currency Switcher -->
                 <div class="flex items-center gap-1 bg-white/5 px-2 py-0.5 rounded-full border border-white/10">
                     <span class="text-neutral-400 font-semibold text-[10px] hidden sm:inline">CURRENCY:</span>
@@ -175,6 +198,11 @@
 
                 <!-- Right Actions -->
                 <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- Quick Theme Toggle -->
+                    <button id="navbar-theme-toggle" class="glass-pill w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-xs text-neutral-300 hover:text-orange-400 transition-all shrink-0" title="Switch Theme (Obsidian / Kyoto Ivory)" aria-label="Toggle Color Theme">
+                        <i id="navbar-theme-icon" class="fa-solid fa-sun text-amber-400"></i>
+                    </button>
+
                     <!-- 5D Audio Toggle Button -->
                     <button class="audio-toggle-btn glass-pill px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full text-xs font-semibold flex items-center gap-2 text-neutral-300 hover:text-white transition-all" title="Toggle Binaural 5D Zen Soundscape">
                         <div class="audio-equalizer flex items-end gap-0.5 h-3">
@@ -240,6 +268,14 @@
                 </div>
                 
                 <!-- Mobile Preferences -->
+                <div class="pt-3 border-t border-white/10 flex items-center justify-between text-xs">
+                    <span class="text-neutral-400">Theme:</span>
+                    <div class="flex items-center gap-1.5">
+                        <button class="theme-btn active px-2.5 py-0.5 rounded-full transition-all text-[11px]" data-theme-val="obsidian">Obsidian</button>
+                        <button class="theme-btn px-2.5 py-0.5 rounded-full transition-all text-neutral-400 text-[11px]" data-theme-val="ivory">Kyoto Ivory</button>
+                    </div>
+                </div>
+
                 <div class="pt-3 border-t border-white/10 flex items-center justify-between text-xs">
                     <span class="text-neutral-400">Temperature Unit:</span>
                     <div class="flex items-center gap-2">
